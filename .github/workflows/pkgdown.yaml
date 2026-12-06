@@ -44,3 +44,16 @@ jobs:
           clean: false
           branch: gh-pages
           folder: docs
+
+  required-ci:
+    name: "Required CI (pkgdown)"
+    if: ${{ always() && github.event_name == 'pull_request' }}
+    needs: ["pkgdown"]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Require CI to succeed
+        env:
+          JOB_RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          jq -e 'any(.[]; . == "success") and all(.[]; . == "success" or . == "skipped")' <<< "$JOB_RESULTS"
