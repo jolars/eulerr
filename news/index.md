@@ -2,6 +2,8 @@
 
 ## eulerr 8.4.3
 
+CRAN release: 2026-11-21
+
 ### Bug fixes
 
 - use bundled R wrappers during package installation
