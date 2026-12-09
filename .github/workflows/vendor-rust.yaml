@@ -1,0 +1,47 @@
+name: Vendor Rust dependencies
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+    paths:
+      - src/rust/Cargo.toml
+      - src/rust/Cargo.lock
+
+permissions:
+  contents: read
+
+jobs:
+  vendor:
+    if: >-
+      github.event.pull_request.user.login == 'renovate[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.base.ref == github.event.repository.default_branch &&
+      startsWith(github.head_ref, 'renovate/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - name: Rebuild the vendor archive from Cargo.lock
+        run: bash tools/vendor-rust.sh
+
+      - name: Commit the archive to the Renovate branch
+        env:
+          # A PAT push triggers CI on the updated PR without an approval step.
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          HEAD_BRANCH: ${{ github.head_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git add -- src/rust/vendor.tar.xz
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m 'chore(deps): refresh vendored Rust crates'
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
+            push --force-with-lease="refs/heads/$HEAD_BRANCH:$HEAD_SHA" \
+            origin "HEAD:refs/heads/$HEAD_BRANCH"

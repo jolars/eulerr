@@ -1,6 +1,15 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["github>jolars/renovate-config"],
-  "enabledManagers": ["github-actions"],
-  "includePaths": [".github/**"]
+  "enabledManagers": ["github-actions", "cargo"],
+  "includePaths": [".github/**", "src/rust/Cargo.toml"],
+  "gitIgnoredAuthors": [
+    "/^41898282\\+github-actions\\[bot\\]@users\\.noreply\\.github\\.com$/"
+  ],
+  "packageRules": [
+    {
+      "matchManagers": ["cargo"],
+      "automerge": false
+    }
+  ]
 }
