@@ -39,6 +39,14 @@ jobs:
           http-user-agent: ${{ matrix.config.http-user-agent }}
           use-public-rspm: true
 
+      - name: Select the minimum Rust toolchain
+        working-directory: src/rust
+        shell: bash
+        run: |
+          rustup toolchain install
+          toolchain=$(rustup show active-toolchain | cut -d ' ' -f 1)
+          echo "RUSTUP_TOOLCHAIN=$toolchain" >> "$GITHUB_ENV"
+
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           extra-packages: any::rcmdcheck
