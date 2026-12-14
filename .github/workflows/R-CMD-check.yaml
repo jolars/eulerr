@@ -45,6 +45,9 @@ jobs:
         run: |
           rustup toolchain install
           toolchain=$(rustup show active-toolchain | cut -d ' ' -f 1)
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            rustup target add --toolchain "$toolchain" x86_64-pc-windows-gnu
+          fi
           echo "RUSTUP_TOOLCHAIN=$toolchain" >> "$GITHUB_ENV"
 
       - uses: r-lib/actions/setup-r-dependencies@v2
