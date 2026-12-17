@@ -146,6 +146,8 @@
 #'   set `mode` to `"dots"` (default) or `"members"`, `arrangement` to
 #'   `"uniform"`, `"rectangular"`, `"low_discrepancy"`, `"random"`, or
 #'   `"coverage"`, and supply `gap`, `seed`, `max_attempts`, and `max_items`.
+#'   Dots default to coverage with `gap = 0.10`. Members default to uniform
+#'   rows with `gap = 0.25`.
 #'   Uniform dots use a hexagonal grid. Rectangular dots use aligned rows
 #'   and columns.
 #'   Low-discrepancy placement gives an even, deterministic scatter. Coverage
@@ -155,9 +157,15 @@
 #'   [grid::gpar()] fields.
 #'   For dots, `gap` controls spacing between dots as a fraction of the radius.
 #'   `boundary_gap` sets extra clearance from region boundaries, holes, and
-#'   label obstacles as a fraction of the radius. Its default, `NULL`, uses
-#'   `gap`, keeping boundary and dot spacing coupled. Member mode requires
-#'   a named list such as
+#'   label obstacles as a fraction of the radius. With automatic radius,
+#'   coverage placement caps dot diameter at 5% of the diagram span and
+#'   chooses boundary clearance when `boundary_gap` is unset. Outside automatic
+#'   coverage placement, an unset `boundary_gap` uses `gap`.
+#'   Dots default to a lightened region fill and a dark gray or white outline
+#'   chosen for contrast with the region fill over white. The outline is 75%
+#'   as wide as the widest outline among the sets in the region. Set `fill`,
+#'   `col`, or `lwd` to override these defaults.
+#'   Member mode requires a named list such as
 #'   `labels = list(A = c("Ada", "Grace"), "A&B" = "Katherine")` and supports
 #'   `scale`, `min_scale`, and text graphical parameters. Uniform, rectangular,
 #'   and coverage member placement pack names in rows. With these
@@ -1092,10 +1100,29 @@ plot.euler <- function(
       "max_attempts",
       "max_items"
     )
-    glyph_user <- glyphs[intersect(names(glyphs), glyph_fields)]
-    glyph_style <- glyphs[setdiff(names(glyphs), glyph_fields)]
-    glyphs <- update_list(opar$glyphs, glyph_user)
+    glyph_gp_fields <- c(
+      "fill",
+      "col",
+      "alpha",
+      "lex",
+      "lwd",
+      "lty",
+      "fontsize",
+      "cex",
+      "fontfamily",
+      "lineheight",
+      "font"
+    )
+    fields <- intersect(names(glyphs), c(glyph_fields, glyph_gp_fields))
+    glyphs <- update_list(opar$glyphs, glyphs[fields])
     glyphs$mode <- match.arg(glyphs$mode, c("dots", "members"))
+    dots_mode <- identical(glyphs$mode, "dots")
+    glyphs$arrangement <- glyphs$arrangement %||%
+      if (dots_mode) "coverage" else "uniform"
+    glyphs$gap <- glyphs$gap %||% if (dots_mode) 0.10 else 0.25
+    if (!dots_mode) {
+      glyphs$col <- glyphs$col %||% 1L
+    }
     glyphs$arrangement <- match.arg(
       glyphs$arrangement,
       c("uniform", "rectangular", "low_discrepancy", "random", "coverage")
@@ -1106,21 +1133,11 @@ plot.euler <- function(
     )
     validate_glyph_options(glyphs)
     glyphs$gp <- setup_gpar(
-      opar$glyphs[c(
-        "fill",
-        "col",
-        "alpha",
-        "lex",
-        "lwd",
-        "lty",
-        "fontsize",
-        "cex",
-        "fontfamily",
-        "lineheight",
-        "font"
-      )],
-      glyph_style,
-      n_id
+      Filter(
+        Negate(is.null),
+        glyphs[intersect(glyph_gp_fields, names(glyphs))]
+      ),
+      n = n_id
     )
   } else {
     glyphs <- NULL

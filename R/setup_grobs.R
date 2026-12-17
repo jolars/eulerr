@@ -511,6 +511,7 @@ setup_grobs <- function(
   }
 
   glyphs_gtree <- if (do_glyphs) {
+    edge_widths <- edges$gp$lwd * edges$gp$lex
     setup_euler_glyphs(
       x,
       glyphs,
@@ -518,6 +519,11 @@ setup_grobs <- function(
       combo_labels = combo_labels,
       tags = tags_gtree,
       set_labels = set_labels_gtree,
+      region_fills = fills$gp,
+      complement_gp = if (do_container) complement$gp,
+      edge_widths = if (length(edge_widths)) {
+        stats::setNames(edge_widths[!empty_sets], rownames(x$shapes))
+      },
       number = number
     )
   }

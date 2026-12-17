@@ -11,6 +11,9 @@ setup_euler_glyphs(
   combo_labels,
   tags = NULL,
   set_labels = NULL,
+  region_fills = NULL,
+  complement_gp = NULL,
+  edge_widths = NULL,
   number
 )
 }

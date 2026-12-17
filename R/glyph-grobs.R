@@ -263,6 +263,9 @@ setup_euler_glyphs <- function(
   combo_labels,
   tags = NULL,
   set_labels = NULL,
+  region_fills = NULL,
+  complement_gp = NULL,
+  edge_widths = NULL,
   number
 ) {
   if (NROW(x$shapes) == 0L) {
@@ -284,6 +287,9 @@ setup_euler_glyphs <- function(
     values = values,
     options = glyphs,
     combo_labels = combo_labels,
+    region_fills = region_fills,
+    complement_gp = complement_gp,
+    edge_widths = edge_widths,
     tags = tags,
     set_labels = set_labels,
     precision = max(diff(x$xlim), diff(x$ylim)) / 100,
@@ -388,6 +394,51 @@ glyph_region_gp <- function(x, region) {
   x$options$gp[i]
 }
 
+dot_glyph_gp <- function(x, region) {
+  gp <- glyph_region_gp(x, region)
+  is_complement <- !nzchar(region)
+  if (is.null(gp$fill) || is.null(gp$col)) {
+    region_gp <- if (is_complement) {
+      x$complement_gp
+    } else {
+      x$region_fills[match(region, x$combo_labels)]
+    }
+    color <- region_gp$fill
+    if (length(color) != 1L || !(is.character(color) || is.numeric(color))) {
+      color <- NA_character_
+    }
+    rgba <- grDevices::col2rgb(color, alpha = TRUE)[, 1L] / 255
+    backdrop <- rgba[1:3]
+    if (is.null(gp$fill)) {
+      base <- if (is_complement) c(107, 114, 128) / 255 else backdrop
+      tint <- base + (1 - base) * 0.55
+      gp$fill <- grDevices::rgb(tint[1L], tint[2L], tint[3L])
+    }
+    if (is.null(gp$col)) {
+      linear <- function(v) {
+        ifelse(v <= 0.04045, v / 12.92, ((v + 0.055) / 1.055)^2.4)
+      }
+      opacity <- rgba[4L] * (region_gp$alpha %||% 1)
+      luminance <- sum(
+        linear(1 + (backdrop - 1) * opacity) * c(0.2126, 0.7152, 0.0722)
+      )
+      # Luminance where dark gray and white have equal contrast.
+      threshold <- sqrt((linear(38 / 255) + 0.05) * 1.05) - 0.05
+      gp$col <- if (luminance >= threshold) "#262626" else "#FFFFFF"
+    }
+  }
+  if (is.null(gp$lwd)) {
+    widths <- if (is_complement) {
+      x$complement_gp$lwd * x$complement_gp$lex
+    } else {
+      x$edge_widths[strsplit(region, "&", fixed = TRUE)[[1L]]]
+    }
+    widths <- widths[is.finite(widths)]
+    gp$lwd <- 0.75 * if (length(widths)) max(widths) else 1
+  }
+  gp
+}
+
 #' Place and render glyphs on the active device
 #' @export
 #' @keywords internal
@@ -427,7 +478,7 @@ makeContent.EulerGlyphs <- function(x) {
           y = points_y[[i]],
           r = grid::unit(placed$radius, "native"),
           default.units = "native",
-          gp = glyph_region_gp(x, names(x$values)[i]),
+          gp = dot_glyph_gp(x, names(x$values)[i]),
           name = paste0("glyph.discs.", i)
         )
       }

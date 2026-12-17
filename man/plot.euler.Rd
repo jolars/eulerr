@@ -142,6 +142,8 @@ exclusive values; these values must be nonnegative integers. A list may
 set \code{mode} to \code{"dots"} (default) or \code{"members"}, \code{arrangement} to
 \code{"uniform"}, \code{"rectangular"}, \code{"low_discrepancy"}, \code{"random"}, or
 \code{"coverage"}, and supply \code{gap}, \code{seed}, \code{max_attempts}, and \code{max_items}.
+Dots default to coverage with \code{gap = 0.10}. Members default to uniform
+rows with \code{gap = 0.25}.
 Uniform dots use a hexagonal grid. Rectangular dots use aligned rows
 and columns.
 Low-discrepancy placement gives an even, deterministic scatter. Coverage
@@ -151,9 +153,15 @@ a named integer \code{counts} vector, \code{radius}, \code{boundary_gap}, and
 \code{\link[grid:gpar]{grid::gpar()}} fields.
 For dots, \code{gap} controls spacing between dots as a fraction of the radius.
 \code{boundary_gap} sets extra clearance from region boundaries, holes, and
-label obstacles as a fraction of the radius. Its default, \code{NULL}, uses
-\code{gap}, keeping boundary and dot spacing coupled. Member mode requires
-a named list such as
+label obstacles as a fraction of the radius. With automatic radius,
+coverage placement caps dot diameter at 5\% of the diagram span and
+chooses boundary clearance when \code{boundary_gap} is unset. Outside automatic
+coverage placement, an unset \code{boundary_gap} uses \code{gap}.
+Dots default to a lightened region fill and a dark gray or white outline
+chosen for contrast with the region fill over white. The outline is 75\%
+as wide as the widest outline among the sets in the region. Set \code{fill},
+\code{col}, or \code{lwd} to override these defaults.
+Member mode requires a named list such as
 \code{labels = list(A = c("Ada", "Grace"), "A&B" = "Katherine")} and supports
 \code{scale}, \code{min_scale}, and text graphical parameters. Uniform, rectangular,
 and coverage member placement pack names in rows. With these

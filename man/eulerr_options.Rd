@@ -41,7 +41,10 @@ text element per region below the quantity.}
 \item{glyphs}{defaults for dot and member-label glyph placement and
 styling, including \code{mode}, \code{arrangement}, \code{obstacle_policy},
 \code{target_aspect_ratio}, \code{gap}, \code{boundary_gap}, \code{seed}, \code{radius}, \code{scale},
-\code{min_scale}, \code{max_attempts}, \code{max_items}, and graphical parameters.}
+\code{min_scale}, \code{max_attempts}, \code{max_items}, and graphical parameters.
+Leave \code{arrangement} and \code{gap} unset to use the defaults for the selected
+glyph mode. For dots, \code{fill}, \code{col}, and \code{lwd} are derived from the region
+and its outlines when unset.}
 \item{strips}{\code{col}, \code{alpha}, \code{fontsize}, \code{cex}, \code{fontfamily},
 \code{lineheight}, and \code{font}}
 \item{legend}{arguments to \code{\link[grid:legendGrob]{grid::legendGrob()}} as well as \code{col}, \code{alpha},

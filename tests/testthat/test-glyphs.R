@@ -37,6 +37,56 @@ test_that("unit glyphs are packed and rendered", {
   expect_silent(grid::grid.draw(plot))
 })
 
+test_that("default dots use coverage and derive their style from the region", {
+  fit <- euler(c(A = 3, B = 2, "A&B" = 1))
+  diagram <- plot(
+    fit,
+    labels = FALSE,
+    glyphs = TRUE,
+    fills = c(A = "black", B = "white", "A&B" = "#00000020"),
+    edges = list(lwd = c(2, 4))
+  )
+  glyphs <- find_grob_class(diagram, "EulerGlyphs")
+  expect_identical(glyphs$options$arrangement, "coverage")
+  expect_equal(glyphs$options$gap, 0.10)
+
+  pdf(NULL)
+  on.exit(grDevices::dev.off())
+  dots <- make_glyph_content(diagram)$children
+  expect_equal(lengths(lapply(dots, "[[", "x"), use.names = FALSE), c(3, 2, 1))
+  expect_equal(
+    unname(vapply(dots, function(x) x$gp$fill, "")),
+    c(
+      "#8C8C8C",
+      "#FFFFFF",
+      "#8C8C8C"
+    )
+  )
+  expect_equal(
+    unname(vapply(dots, function(x) x$gp$col, "")),
+    c(
+      "#FFFFFF",
+      "#262626",
+      "#262626"
+    )
+  )
+  expect_equal(unname(vapply(dots, function(x) x$gp$lwd, 0)), c(1.5, 3, 3))
+
+  overridden <- plot(
+    fit,
+    labels = FALSE,
+    glyphs = list(arrangement = "uniform", fill = "red", col = NA, lwd = 2)
+  )
+  expect_identical(
+    find_grob_class(overridden, "EulerGlyphs")$options$arrangement,
+    "uniform"
+  )
+  style <- make_glyph_content(overridden)$children[[1L]]$gp
+  expect_equal(style$fill, "red")
+  expect_true(is.na(style$col))
+  expect_equal(style$lwd, 2)
+})
+
 test_that("new dot arrangements preserve counts and ignore the seed", {
   fit <- euler(c(A = 100), shape = "square")
   pdf(NULL)
@@ -321,6 +371,8 @@ test_that("member labels are packed at draw time", {
   glyphs <- find_grob_class(plot, "EulerGlyphs")
 
   expect_identical(glyphs$mode, "members")
+  expect_identical(glyphs$options$arrangement, "uniform")
+  expect_equal(glyphs$options$gap, 0.25)
   expect_equal(unname(lengths(glyphs$values)), c(2L, 1L, 1L))
 
   pdf(NULL)
