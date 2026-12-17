@@ -197,8 +197,9 @@ The eight first colors of the default color palette
 ## Glyphs and exterior set labels
 
 For integer-valued data, `glyphs = TRUE` adds one equal-sized dot per
-unit to each exclusive region. The shared radius is chosen
-automatically, so dots are comparable across the diagram.
+unit to each exclusive region. Dots share an automatically chosen
+radius, spread over the region, and borrow a lighter version of its fill
+color. Dark gray or white outlines keep them visible against the region.
 
 ``` r
 

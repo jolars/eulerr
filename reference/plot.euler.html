@@ -162,15 +162,17 @@ fit. The legacy values <code>"raycast"</code>, <code>"force_directed"</code>, an
 <code>labels$margin</code> sets the clearance between an exterior label and the
 diagram. By default, straight placement adjusts the clearance to
 shorten leaders where space permits.
-<code>labels$tether</code> (<code>"poi"</code> (default) or <code>"boundary"</code>) chooses where
-the leader line attaches on the source region; <code>labels$gap</code>
+<code>labels$tether</code> chooses where the leader attaches to the source region.
+The default, <code>"boundary"</code>, attaches at the region edge and leaves its
+outline visible. Use <code>"poi"</code> to attach inside the region. <code>labels$gap</code>
 controls the visible gap between the leader tip and the label box
 edge — a bare numeric is interpreted as <code>lines</code> (font-relative),
 a <code><a href="https://rdrr.io/r/grid/unit.html" class="external-link">grid::unit()</a></code> is honored as given, and the default <code>NULL</code>
 tracks <code>eulerr_options()$padding</code> so the gap matches the spacing
 between label and quantity; <code>labels$leader</code> is a list (<code>col</code>,
-<code>alpha</code>, <code>lwd</code>, <code>lty</code>, <code>lex</code>) styling the leader line drawn from
-the tether to the exterior label. <code>labels$elbow = list(min_gap = ...)</code>
+<code>alpha</code>, <code>lwd</code>, <code>lty</code>, <code>lex</code>) styling the leader line. The default is
+a solid gray line at 60% opacity, with width half the outline width
+and a minimum width of 0.3. <code>labels$elbow = list(min_gap = ...)</code>
 sets the minimum vertical center-to-center spacing between stacked
 label boxes in an elbow column. The legacy <code>labels$force_directed</code>
 options are deprecated along with the solver.</p></dd>
@@ -223,6 +225,8 @@ exclusive values; these values must be nonnegative integers. A list may
 set <code>mode</code> to <code>"dots"</code> (default) or <code>"members"</code>, <code>arrangement</code> to
 <code>"uniform"</code>, <code>"rectangular"</code>, <code>"low_discrepancy"</code>, <code>"random"</code>, or
 <code>"coverage"</code>, and supply <code>gap</code>, <code>seed</code>, <code>max_attempts</code>, and <code>max_items</code>.
+Dots default to coverage with <code>gap = 0.10</code>. Members default to uniform
+rows with <code>gap = 0.25</code>.
 Uniform dots use a hexagonal grid. Rectangular dots use aligned rows
 and columns.
 Low-discrepancy placement gives an even, deterministic scatter. Coverage
@@ -232,9 +236,15 @@ a named integer <code>counts</code> vector, <code>radius</code>, <code>boundary_
 <code><a href="https://rdrr.io/r/grid/gpar.html" class="external-link">grid::gpar()</a></code> fields.
 For dots, <code>gap</code> controls spacing between dots as a fraction of the radius.
 <code>boundary_gap</code> sets extra clearance from region boundaries, holes, and
-label obstacles as a fraction of the radius. Its default, <code>NULL</code>, uses
-<code>gap</code>, keeping boundary and dot spacing coupled. Member mode requires
-a named list such as
+label obstacles as a fraction of the radius. With automatic radius,
+coverage placement caps dot diameter at 5% of the diagram span and
+chooses boundary clearance when <code>boundary_gap</code> is unset. Outside automatic
+coverage placement, an unset <code>boundary_gap</code> uses <code>gap</code>.
+Dots default to a lightened region fill and a dark gray or white outline
+chosen for contrast with the region fill over white. The outline is 75%
+as wide as the widest outline among the sets in the region. Set <code>fill</code>,
+<code>col</code>, or <code>lwd</code> to override these defaults.
+Member mode requires a named list such as
 <code>labels = list(A = c("Ada", "Grace"), "A&amp;B" = "Katherine")</code> and supports
 <code>scale</code>, <code>min_scale</code>, and text graphical parameters. Uniform, rectangular,
 and coverage member placement pack names in rows. With these

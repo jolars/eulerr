@@ -1,10 +1,9 @@
 # Build the polyline leader for an exterior tag, or [`grid::nullGrob()`](https://rdrr.io/r/grid/grid.null.html) for interior / missing-tether placements.
 
 Draws the polyline `tether → waypoints[1..] → leader_end`. For straight
-leaders (raycast / force-directed) `waypoints_*` are empty, so the
-polyline collapses to the single `tether → leader_end` segment. For
-elbow leaders eunoia emits one knee waypoint, producing the orthogonal
-`tether → knee → leader_end` bend.
+leaders `waypoints_*` are empty, so the polyline collapses to the single
+`tether → leader_end` segment. For elbow leaders eunoia emits one knee
+waypoint, producing the orthogonal `tether → knee → leader_end` bend.
 
 ## Usage
 
@@ -20,7 +19,6 @@ build_leader_grob(
   waypoints_x = numeric(0),
   waypoints_y = numeric(0),
   leader_gp_list,
-  fallback_gp,
   name
 )
 ```
@@ -50,13 +48,8 @@ build_leader_grob(
 
 - leader_gp_list:
 
-  [`grid::gpar()`](https://rdrr.io/r/grid/gpar.html) for the leader
-  line, or `NULL`
-
-- fallback_gp:
-
-  [`grid::gpar()`](https://rdrr.io/r/grid/gpar.html) used when
-  `leader_gp_list` is `NULL`
+  graphical parameters for the leader line, or `NULL` to use the
+  defaults
 
 - name:
 

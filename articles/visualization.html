@@ -265,8 +265,10 @@ The eight first colors of the default color palette
 <h2 id="glyphs-and-exterior-set-labels">Glyphs and exterior set labels<a class="anchor" aria-label="anchor" href="#glyphs-and-exterior-set-labels"></a>
 </h2>
 <p>For integer-valued data, <code>glyphs = TRUE</code> adds one
-equal-sized dot per unit to each exclusive region. The shared radius is
-chosen automatically, so dots are comparable across the diagram.</p>
+equal-sized dot per unit to each exclusive region. Dots share an
+automatically chosen radius, spread over the region, and borrow a
+lighter version of its fill color. Dark gray or white outlines keep them
+visible against the region.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/euler.html">euler</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>A <span class="op">=</span> <span class="fl">8</span>, B <span class="op">=</span> <span class="fl">6</span>, <span class="st">"A&amp;B"</span> <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit</span>, glyphs <span class="op">=</span> <span class="cn">TRUE</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>position <span class="op">=</span> <span class="st">"outside"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>

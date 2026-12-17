@@ -54,7 +54,14 @@ at draw time with fresh measurements.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">setup_tag</span><span class="op">(</span><span class="va">data</span>, <span class="va">labels</span>, <span class="va">quantities</span>, <span class="va">annotations</span>, <span class="va">number</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">setup_tag</span><span class="op">(</span></span>
+<span>  <span class="va">data</span>,</span>
+<span>  <span class="va">labels</span>,</span>
+<span>  <span class="va">quantities</span>,</span>
+<span>  <span class="va">annotations</span>,</span>
+<span>  <span class="va">number</span>,</span>
+<span>  leader_gp_list <span class="op">=</span> <span class="va">labels</span><span class="op">$</span><span class="va">leader</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -72,6 +79,10 @@ lists, each with a <code>$gp</code></p></dd>
 
 <dt id="arg-number">number<a class="anchor" aria-label="anchor" href="#arg-number"></a></dt>
 <dd><p>the diagram's region index, used to name the grobs</p></dd>
+
+
+<dt id="arg-leader-gp-list">leader_gp_list<a class="anchor" aria-label="anchor" href="#arg-leader-gp-list"></a></dt>
+<dd><p>graphical parameters for the leader</p></dd>
 
 </dl></div>
 

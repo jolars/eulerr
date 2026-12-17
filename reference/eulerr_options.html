@@ -109,7 +109,10 @@ text element per region below the quantity.</p></dd>
 <dd><p>defaults for dot and member-label glyph placement and
 styling, including <code>mode</code>, <code>arrangement</code>, <code>obstacle_policy</code>,
 <code>target_aspect_ratio</code>, <code>gap</code>, <code>boundary_gap</code>, <code>seed</code>, <code>radius</code>, <code>scale</code>,
-<code>min_scale</code>, <code>max_attempts</code>, <code>max_items</code>, and graphical parameters.</p></dd>
+<code>min_scale</code>, <code>max_attempts</code>, <code>max_items</code>, and graphical parameters.
+Leave <code>arrangement</code> and <code>gap</code> unset to use the defaults for the selected
+glyph mode. For dots, <code>fill</code>, <code>col</code>, and <code>lwd</code> are derived from the region
+and its outlines when unset.</p></dd>
 
 <dt>strips</dt>
 <dd><p><code>col</code>, <code>alpha</code>, <code>fontsize</code>, <code>cex</code>, <code>fontfamily</code>,

@@ -68,7 +68,9 @@ Currently, the following items will be considered:
   including `mode`, `arrangement`, `obstacle_policy`,
   `target_aspect_ratio`, `gap`, `boundary_gap`, `seed`, `radius`,
   `scale`, `min_scale`, `max_attempts`, `max_items`, and graphical
-  parameters.
+  parameters. Leave `arrangement` and `gap` unset to use the defaults
+  for the selected glyph mode. For dots, `fill`, `col`, and `lwd` are
+  derived from the region and its outlines when unset.
 
 - strips:
 

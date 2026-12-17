@@ -84,8 +84,8 @@ build_tag_grobs(
 
 - leader_gp_list:
 
-  [`grid::gpar()`](https://rdrr.io/r/grid/gpar.html) for the leader
-  line, or `NULL` for no leader
+  graphical parameters for the leader line, or `NULL` to use the
+  defaults
 
 - padding:
 

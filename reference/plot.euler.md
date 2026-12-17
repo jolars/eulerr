@@ -114,19 +114,22 @@ plot(...)
   `"matched"` are deprecated. Use `"straight"` instead. `labels$margin`
   sets the clearance between an exterior label and the diagram. By
   default, straight placement adjusts the clearance to shorten leaders
-  where space permits. `labels$tether` (`"poi"` (default) or
-  `"boundary"`) chooses where the leader line attaches on the source
-  region; `labels$gap` controls the visible gap between the leader tip
-  and the label box edge — a bare numeric is interpreted as `lines`
-  (font-relative), a [`grid::unit()`](https://rdrr.io/r/grid/unit.html)
-  is honored as given, and the default `NULL` tracks
-  `eulerr_options()$padding` so the gap matches the spacing between
-  label and quantity; `labels$leader` is a list (`col`, `alpha`, `lwd`,
-  `lty`, `lex`) styling the leader line drawn from the tether to the
-  exterior label. `labels$elbow = list(min_gap = ...)` sets the minimum
-  vertical center-to-center spacing between stacked label boxes in an
-  elbow column. The legacy `labels$force_directed` options are
-  deprecated along with the solver.
+  where space permits. `labels$tether` chooses where the leader attaches
+  to the source region. The default, `"boundary"`, attaches at the
+  region edge and leaves its outline visible. Use `"poi"` to attach
+  inside the region. `labels$gap` controls the visible gap between the
+  leader tip and the label box edge — a bare numeric is interpreted as
+  `lines` (font-relative), a
+  [`grid::unit()`](https://rdrr.io/r/grid/unit.html) is honored as
+  given, and the default `NULL` tracks `eulerr_options()$padding` so the
+  gap matches the spacing between label and quantity; `labels$leader` is
+  a list (`col`, `alpha`, `lwd`, `lty`, `lex`) styling the leader line.
+  The default is a solid gray line at 60% opacity, with width half the
+  outline width and a minimum width of 0.3.
+  `labels$elbow = list(min_gap = ...)` sets the minimum vertical
+  center-to-center spacing between stacked label boxes in an elbow
+  column. The legacy `labels$force_directed` options are deprecated
+  along with the solver.
 
 - quantities:
 
@@ -179,18 +182,25 @@ plot(...)
   `mode` to `"dots"` (default) or `"members"`, `arrangement` to
   `"uniform"`, `"rectangular"`, `"low_discrepancy"`, `"random"`, or
   `"coverage"`, and supply `gap`, `seed`, `max_attempts`, and
-  `max_items`. Uniform dots use a hexagonal grid. Rectangular dots use
-  aligned rows and columns. Low-discrepancy placement gives an even,
-  deterministic scatter. Coverage placement refines a seeded scatter to
-  reduce empty space between dots. Both random and coverage dot
-  placement use `seed`. Dot mode also supports a named integer `counts`
-  vector, `radius`, `boundary_gap`, and
-  [`grid::gpar()`](https://rdrr.io/r/grid/gpar.html) fields. For dots,
-  `gap` controls spacing between dots as a fraction of the radius.
-  `boundary_gap` sets extra clearance from region boundaries, holes, and
-  label obstacles as a fraction of the radius. Its default, `NULL`, uses
-  `gap`, keeping boundary and dot spacing coupled. Member mode requires
-  a named list such as
+  `max_items`. Dots default to coverage with `gap = 0.10`. Members
+  default to uniform rows with `gap = 0.25`. Uniform dots use a
+  hexagonal grid. Rectangular dots use aligned rows and columns.
+  Low-discrepancy placement gives an even, deterministic scatter.
+  Coverage placement refines a seeded scatter to reduce empty space
+  between dots. Both random and coverage dot placement use `seed`. Dot
+  mode also supports a named integer `counts` vector, `radius`,
+  `boundary_gap`, and [`grid::gpar()`](https://rdrr.io/r/grid/gpar.html)
+  fields. For dots, `gap` controls spacing between dots as a fraction of
+  the radius. `boundary_gap` sets extra clearance from region
+  boundaries, holes, and label obstacles as a fraction of the radius.
+  With automatic radius, coverage placement caps dot diameter at 5% of
+  the diagram span and chooses boundary clearance when `boundary_gap` is
+  unset. Outside automatic coverage placement, an unset `boundary_gap`
+  uses `gap`. Dots default to a lightened region fill and a dark gray or
+  white outline chosen for contrast with the region fill over white. The
+  outline is 75% as wide as the widest outline among the sets in the
+  region. Set `fill`, `col`, or `lwd` to override these defaults. Member
+  mode requires a named list such as
   `labels = list(A = c("Ada", "Grace"), "A&B" = "Katherine")` and
   supports `scale`, `min_scale`, and text graphical parameters. Uniform,
   rectangular, and coverage member placement pack names in rows. With

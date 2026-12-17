@@ -9,7 +9,14 @@ can rebuild it at draw time with fresh measurements.
 ## Usage
 
 ``` r
-setup_tag(data, labels, quantities, annotations, number)
+setup_tag(
+  data,
+  labels,
+  quantities,
+  annotations,
+  number,
+  leader_gp_list = labels$leader
+)
 ```
 
 ## Arguments
@@ -25,3 +32,7 @@ setup_tag(data, labels, quantities, annotations, number)
 - number:
 
   the diagram's region index, used to name the grobs
+
+- leader_gp_list:
+
+  graphical parameters for the leader
