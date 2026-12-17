@@ -10,8 +10,15 @@
     {
       "matchManagers": ["cargo"],
       "matchPackageNames": ["eunoia"],
-      "assignees": ["jolars"],
+      "assignees": [],
+      "separateMinorPatch": true,
       "automerge": false
+    },
+    {
+      "matchManagers": ["cargo"],
+      "matchPackageNames": ["eunoia"],
+      "matchUpdateTypes": ["patch"],
+      "automerge": true
     }
   ]
 }
