@@ -53,37 +53,30 @@ to this problem. Instead, **eulerr** uses the *pole of inaccessibility*
 algorithm [@mapbox2018] (originally from *Mapbox*'s **polylabel** C++ library),
 implemented in the **eunoia** Rust crate that powers eulerr's geometry layer.
 
-When a label is too large to fit inside its region's polygon, **eulerr** falls
-back to one of three exterior-placement strategies, all delegated to **eunoia**.
-The strategy is selected via `labels$placement`:
+When a label is too large to fit inside its region, `labels$placement`
+controls how eulerr handles it.
 
-`"raycast"` (the default)
-:   labels are placed along the ray from the diagram centroid through the
-    region's pole of inaccessibility, padded away from the diagram by a
-    per-region margin. Closed-form, fast, deterministic.
-
-`"force_directed"`
-:   initial positions come from the raycast geometry, then a damped
-    spring-and-repulsion solver relaxes the labels against each other *and*
-    against foreign region polygons. Useful when several labels would otherwise
-    collide or drift across unrelated regions.
+`"straight"` (the default)
+:   moves the label into clear space and draws a straight leader.
 
 `"elbow"`
-:   labels are assigned to a left or right column outside the diagram, stacked
-    vertically without overlap and reached by an orthogonal three-segment
-    ("elbow") leader. Reminiscent of d3-pie style callouts.
+:   stacks exterior labels in columns and connects each one to its region
+    with an orthogonal leader.
 
-In every case, a leader line is drawn from the source region to the exterior
-label; tether and leader styling are controlled via `labels$tether`,
-`labels$gap`, and `labels$leader`.
+`"interior"`
+:   omits labels that do not fit inside their regions.
+
+Use `labels$tether` to choose where leaders attach, `labels$gap` to set the
+space between the leader tip and the label, and `labels$leader` to style the
+line. The legacy settings `"raycast"`, `"force_directed"`, and `"matched"`
+are deprecated. Use `"straight"` instead.
 
 ```{r}
 #| label: placement-comparison
 
 set.seed(1)
 # A chain of four sets with long names and very small overlaps — the
-# overlap regions are too narrow to fit their quantity labels inside,
-# so all three strategies push the overlap labels to the exterior.
+# overlap regions are too narrow to fit their quantity labels inside.
 fit <- euler(c(
   Animalia = 8,
   Plantae = 7,
@@ -97,33 +90,30 @@ fit <- euler(c(
 ```
 
 ```{r}
-#| label: placement-raycast
+#| label: placement-straight
 #| fig-width: 3
 #| fig-height: 3
-#| fig-cap: The raycast strategy places labels along rays from the diagram
-#|   centroid, padded away from the diagram by a per-region margin.
+#| fig-cap: Straight leaders connect exterior labels to their regions.
 
 plot(
   fit,
   quantities = TRUE,
-  labels = list(placement = "raycast"),
-  main = "raycast"
+  labels = list(placement = "straight"),
+  main = "straight"
 )
 ```
 
 ```{r}
-#| label: placement-force-directed
+#| label: placement-interior
 #| fig-width: 3
 #| fig-height: 3
-#| fig-cap: The force-directed strategy relaxes labels against each other and
-#|   against foreign region polygons, which is useful when several labels would
-#|   otherwise collide or drift across unrelated regions.
+#| fig-cap: Interior-only placement omits labels that cannot fit.
 
 plot(
   fit,
   quantities = TRUE,
-  labels = list(placement = "force_directed"),
-  main = "force-directed"
+  labels = list(placement = "interior"),
+  main = "interior"
 )
 ```
 
@@ -143,11 +133,9 @@ plot(
 )
 ```
 
-Strategy-specific knobs live in their own sublists. The force-directed solver
-takes `labels$force_directed = list(iterations = ...)` and the elbow placement
-takes `labels$elbow = list(margin = ..., min_gap = ...)`, where `min_gap` sets
-the minimum vertical centre-to-centre spacing between stacked label boxes in a
-column:
+Use `labels$margin` to set the clearance around exterior labels.
+With elbow placement, `labels$elbow = list(min_gap = ...)` sets the
+minimum vertical center-to-center spacing between stacked labels.
 
 ```{r}
 #| label: elbow-min-gap

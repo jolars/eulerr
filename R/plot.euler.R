@@ -85,19 +85,15 @@
 #'   `labels$position = "outside"` places each set name just outside its own
 #'   outline, without a leader. `labels$angular_steps` controls the outside
 #'   placement search resolution (default `180`).
-#'   `labels$placement` (`"raycast"` (default), `"force_directed"`,
-#'   `"matched"`, or `"elbow"`) selects the strategy used when a label
-#'   does not fit inside its region. `"raycast"`, `"force_directed"`,
-#'   and `"matched"` produce straight leader lines: `"raycast"` places
-#'   the label along the centroid→POI ray, `"force_directed"` relaxes
-#'   labels with a polygon-aware force solver, and `"matched"` places
-#'   labels on a ring hugging the diagram silhouette, spreading them in
-#'   proportion to their widths so that neither the label boxes nor the
-#'   leaders can cross. `"elbow"` produces d3-pie style orthogonal
-#'   leaders, stacking exterior labels in left/right columns reached by
-#'   a three-segment polyline. `labels$margin` (numeric) overrides the
-#'   per-region margin between an exterior label and the diagram
-#'   (default is half the larger of the label's width and height);
+#'   `labels$placement` controls what happens when a label does not fit
+#'   inside its region. `"straight"` (default) places the label in clear
+#'   space with a straight leader. `"elbow"` stacks exterior labels in
+#'   columns with orthogonal leaders. `"interior"` omits labels that do not
+#'   fit. The legacy values `"raycast"`, `"force_directed"`, and
+#'   `"matched"` are deprecated. Use `"straight"` instead.
+#'   `labels$margin` sets the clearance between an exterior label and the
+#'   diagram. By default, straight placement adjusts the clearance to
+#'   shorten leaders where space permits.
 #'   `labels$tether` (`"poi"` (default) or `"boundary"`) chooses where
 #'   the leader line attaches on the source region; `labels$gap`
 #'   controls the visible gap between the leader tip and the label box
@@ -106,12 +102,10 @@
 #'   tracks `eulerr_options()$padding` so the gap matches the spacing
 #'   between label and quantity; `labels$leader` is a list (`col`,
 #'   `alpha`, `lwd`, `lty`, `lex`) styling the leader line drawn from
-#'   the tether to the exterior label. Strategy-specific knobs live in
-#'   their own sublists: `labels$force_directed = list(iterations = ...)`
-#'   sets the iteration cap for the force-directed solver, and
-#'   `labels$elbow = list(min_gap = ...)` sets the minimum vertical
-#'   centre-to-centre spacing between stacked label boxes in an elbow
-#'   column.
+#'   the tether to the exterior label. `labels$elbow = list(min_gap = ...)`
+#'   sets the minimum vertical center-to-center spacing between stacked
+#'   label boxes in an elbow column. The legacy `labels$force_directed`
+#'   options are deprecated along with the solver.
 #' @param quantities a logical, vector, or list. Vectors are assumed to be
 #'   text for the quantities' labels, which by
 #'   default are the original values in the input to [euler()]. In addition
@@ -150,21 +144,24 @@
 #'   regions. `TRUE` draws one equal-sized dot per unit of the original
 #'   exclusive values; these values must be nonnegative integers. A list may
 #'   set `mode` to `"dots"` (default) or `"members"`, `arrangement` to
-#'   `"uniform"`, `"rectangular"`, `"low_discrepancy"`, or `"random"`, and
-#'   supply `gap`, `seed`, `max_attempts`, and `max_items`. Uniform dots use a
-#'   hexagonal grid; rectangular dots use aligned rows and columns.
-#'   Low-discrepancy placement gives an even, deterministic scatter. Only
-#'   random placement uses `seed`. Dot mode also supports a named integer
-#'   `counts` vector, `radius`, `boundary_gap`, and [grid::gpar()] fields.
+#'   `"uniform"`, `"rectangular"`, `"low_discrepancy"`, `"random"`, or
+#'   `"coverage"`, and supply `gap`, `seed`, `max_attempts`, and `max_items`.
+#'   Uniform dots use a hexagonal grid. Rectangular dots use aligned rows
+#'   and columns.
+#'   Low-discrepancy placement gives an even, deterministic scatter. Coverage
+#'   placement refines a seeded scatter to reduce empty space between dots.
+#'   Both random and coverage dot placement use `seed`. Dot mode also supports
+#'   a named integer `counts` vector, `radius`, `boundary_gap`, and
+#'   [grid::gpar()] fields.
 #'   For dots, `gap` controls spacing between dots as a fraction of the radius.
 #'   `boundary_gap` sets extra clearance from region boundaries, holes, and
 #'   label obstacles as a fraction of the radius. Its default, `NULL`, uses
 #'   `gap`, keeping boundary and dot spacing coupled. Member mode requires
 #'   a named list such as
 #'   `labels = list(A = c("Ada", "Grace"), "A&B" = "Katherine")` and supports
-#'   `scale`, `min_scale`, and text graphical parameters. Uniform and
-#'   rectangular member placement both pack names in rows. With either
-#'   arrangement, `target_aspect_ratio` sets a preferred width-to-height
+#'   `scale`, `min_scale`, and text graphical parameters. Uniform, rectangular,
+#'   and coverage member placement pack names in rows. With these
+#'   arrangements, `target_aspect_ratio` sets a preferred width-to-height
 #'   ratio for each block of rows, including its spacing. For example, `1`
 #'   favors a roughly square block. The default, `NULL`, keeps the first
 #'   complete row packing. This preference preserves the number of placed
@@ -1101,7 +1098,7 @@ plot.euler <- function(
     glyphs$mode <- match.arg(glyphs$mode, c("dots", "members"))
     glyphs$arrangement <- match.arg(
       glyphs$arrangement,
-      c("uniform", "rectangular", "low_discrepancy", "random")
+      c("uniform", "rectangular", "low_discrepancy", "random", "coverage")
     )
     glyphs$obstacle_policy <- match.arg(
       glyphs$obstacle_policy,
@@ -1574,6 +1571,15 @@ plot.euler <- function(
   # `force_directed` is the active strategy, `min_gap` only when `elbow`
   # is.
   strat <- labels$placement
+  if (!is.null(strat) && strat %in% c("raycast", "force_directed", "matched")) {
+    warning(
+      sprintf(
+        'Label placement "%s" is deprecated. Use "straight" instead.',
+        strat
+      ),
+      call. = FALSE
+    )
+  }
   fd_opts <- labels$force_directed %||% list()
   el_opts <- labels$elbow %||% list()
   placement_opts <- list(

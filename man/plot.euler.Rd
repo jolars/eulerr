@@ -78,19 +78,15 @@ supported (delegated to the \code{eunoia} Rust crate):
 \code{labels$position = "outside"} places each set name just outside its own
 outline, without a leader. \code{labels$angular_steps} controls the outside
 placement search resolution (default \code{180}).
-\code{labels$placement} (\code{"raycast"} (default), \code{"force_directed"},
-\code{"matched"}, or \code{"elbow"}) selects the strategy used when a label
-does not fit inside its region. \code{"raycast"}, \code{"force_directed"},
-and \code{"matched"} produce straight leader lines: \code{"raycast"} places
-the label along the centroid→POI ray, \code{"force_directed"} relaxes
-labels with a polygon-aware force solver, and \code{"matched"} places
-labels on a ring hugging the diagram silhouette, spreading them in
-proportion to their widths so that neither the label boxes nor the
-leaders can cross. \code{"elbow"} produces d3-pie style orthogonal
-leaders, stacking exterior labels in left/right columns reached by
-a three-segment polyline. \code{labels$margin} (numeric) overrides the
-per-region margin between an exterior label and the diagram
-(default is half the larger of the label's width and height);
+\code{labels$placement} controls what happens when a label does not fit
+inside its region. \code{"straight"} (default) places the label in clear
+space with a straight leader. \code{"elbow"} stacks exterior labels in
+columns with orthogonal leaders. \code{"interior"} omits labels that do not
+fit. The legacy values \code{"raycast"}, \code{"force_directed"}, and
+\code{"matched"} are deprecated. Use \code{"straight"} instead.
+\code{labels$margin} sets the clearance between an exterior label and the
+diagram. By default, straight placement adjusts the clearance to
+shorten leaders where space permits.
 \code{labels$tether} (\code{"poi"} (default) or \code{"boundary"}) chooses where
 the leader line attaches on the source region; \code{labels$gap}
 controls the visible gap between the leader tip and the label box
@@ -99,12 +95,10 @@ a \code{\link[grid:unit]{grid::unit()}} is honored as given, and the default \co
 tracks \code{eulerr_options()$padding} so the gap matches the spacing
 between label and quantity; \code{labels$leader} is a list (\code{col},
 \code{alpha}, \code{lwd}, \code{lty}, \code{lex}) styling the leader line drawn from
-the tether to the exterior label. Strategy-specific knobs live in
-their own sublists: \code{labels$force_directed = list(iterations = ...)}
-sets the iteration cap for the force-directed solver, and
-\code{labels$elbow = list(min_gap = ...)} sets the minimum vertical
-centre-to-centre spacing between stacked label boxes in an elbow
-column.}
+the tether to the exterior label. \code{labels$elbow = list(min_gap = ...)}
+sets the minimum vertical center-to-center spacing between stacked
+label boxes in an elbow column. The legacy \code{labels$force_directed}
+options are deprecated along with the solver.}
 
 \item{quantities}{a logical, vector, or list. Vectors are assumed to be
 text for the quantities' labels, which by
@@ -146,21 +140,24 @@ adapt automatically. Defaults to slightly smaller text than
 regions. \code{TRUE} draws one equal-sized dot per unit of the original
 exclusive values; these values must be nonnegative integers. A list may
 set \code{mode} to \code{"dots"} (default) or \code{"members"}, \code{arrangement} to
-\code{"uniform"}, \code{"rectangular"}, \code{"low_discrepancy"}, or \code{"random"}, and
-supply \code{gap}, \code{seed}, \code{max_attempts}, and \code{max_items}. Uniform dots use a
-hexagonal grid; rectangular dots use aligned rows and columns.
-Low-discrepancy placement gives an even, deterministic scatter. Only
-random placement uses \code{seed}. Dot mode also supports a named integer
-\code{counts} vector, \code{radius}, \code{boundary_gap}, and \code{\link[grid:gpar]{grid::gpar()}} fields.
+\code{"uniform"}, \code{"rectangular"}, \code{"low_discrepancy"}, \code{"random"}, or
+\code{"coverage"}, and supply \code{gap}, \code{seed}, \code{max_attempts}, and \code{max_items}.
+Uniform dots use a hexagonal grid. Rectangular dots use aligned rows
+and columns.
+Low-discrepancy placement gives an even, deterministic scatter. Coverage
+placement refines a seeded scatter to reduce empty space between dots.
+Both random and coverage dot placement use \code{seed}. Dot mode also supports
+a named integer \code{counts} vector, \code{radius}, \code{boundary_gap}, and
+\code{\link[grid:gpar]{grid::gpar()}} fields.
 For dots, \code{gap} controls spacing between dots as a fraction of the radius.
 \code{boundary_gap} sets extra clearance from region boundaries, holes, and
 label obstacles as a fraction of the radius. Its default, \code{NULL}, uses
 \code{gap}, keeping boundary and dot spacing coupled. Member mode requires
 a named list such as
 \code{labels = list(A = c("Ada", "Grace"), "A&B" = "Katherine")} and supports
-\code{scale}, \code{min_scale}, and text graphical parameters. Uniform and
-rectangular member placement both pack names in rows. With either
-arrangement, \code{target_aspect_ratio} sets a preferred width-to-height
+\code{scale}, \code{min_scale}, and text graphical parameters. Uniform, rectangular,
+and coverage member placement pack names in rows. With these
+arrangements, \code{target_aspect_ratio} sets a preferred width-to-height
 ratio for each block of rows, including its spacing. For example, \code{1}
 favors a roughly square block. The default, \code{NULL}, keeps the first
 complete row packing. This preference preserves the number of placed

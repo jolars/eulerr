@@ -1024,7 +1024,8 @@ makeContext.EulerPanel <- function(x) {
 #'
 #' Tags whose measured size is zero (or whose anchor / kind eunoia can't
 #' compute) keep the positions they were built with — typically the setup-time
-#' placement stored on `centers$x` / `centers$y`.
+#' placement stored on `centers$x` / `centers$y`. Interior-only placement hides
+#' tags that do not fit.
 #'
 #' @param x an `EulerTags` gTree.
 #'
@@ -1102,6 +1103,9 @@ makeContent.EulerTags <- function(x) {
     ax <- placements$anchor_x[j]
     ay <- placements$anchor_y[j]
     if (!is.finite(ax) || !is.finite(ay)) {
+      if (identical(placement_opts$placement, "interior")) {
+        x$children[[i]] <- grid::setChildren(x$children[[i]], grid::gList())
+      }
       next
     }
     kind <- placements$kind[j]

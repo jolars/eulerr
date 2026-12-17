@@ -23,6 +23,7 @@ automatically.
 \details{
 Tags whose measured size is zero (or whose anchor / kind eunoia can't
 compute) keep the positions they were built with — typically the setup-time
-placement stored on \code{centers$x} / \code{centers$y}.
+placement stored on \code{centers$x} / \code{centers$y}. Interior-only placement hides
+tags that do not fit.
 }
 \keyword{internal}

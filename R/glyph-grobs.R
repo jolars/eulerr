@@ -325,7 +325,7 @@ glyph_obstacles <- function(x) {
         label_combos = measured$combos,
         label_widths = measured$widths,
         label_heights = measured$heights,
-        placement = x$tags$placement_opts$placement %||% "raycast",
+        placement = x$tags$placement_opts$placement %||% "straight",
         placement_margin = x$tags$placement_opts$margin,
         placement_iterations = x$tags$placement_opts$iterations,
         placement_min_gap = x$tags$placement_opts$min_gap,

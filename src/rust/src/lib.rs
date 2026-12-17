@@ -90,6 +90,7 @@ fn parse_optimizer(opt: &str) -> std::result::Result<Option<Optimizer>, Error> {
 /// variant, applying optional per-strategy overrides. `iterations` only
 /// applies to `"force_directed"`; `min_gap` only applies to `"elbow"`;
 /// `"matched"` consumes only `margin`.
+#[allow(deprecated)] // Keep accepting explicit legacy placement settings.
 fn parse_placement(
     placement: &str,
     margin: Option<f64>,
@@ -97,6 +98,8 @@ fn parse_placement(
     min_gap: Option<f64>,
 ) -> std::result::Result<LeaderStrategy, Error> {
     match placement {
+        "straight" => Ok(LeaderStrategy::straight(margin)),
+        "interior" => Ok(LeaderStrategy::InteriorOnly),
         "raycast" => Ok(LeaderStrategy::Straight(ExteriorPolicy::Raycast { margin })),
         "force_directed" => Ok(LeaderStrategy::Straight(ExteriorPolicy::ForceDirected {
             margin,
@@ -125,6 +128,7 @@ fn parse_glyph_arrangement(arrangement: &str) -> std::result::Result<GlyphArrang
         "rectangular" => Ok(GlyphArrangement::Rectangular),
         "low_discrepancy" => Ok(GlyphArrangement::LowDiscrepancy),
         "random" => Ok(GlyphArrangement::Random),
+        "coverage" => Ok(GlyphArrangement::Coverage),
         other => Err(format!("Unknown glyph arrangement: {other}").into()),
     }
 }

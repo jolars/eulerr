@@ -64,6 +64,10 @@ fit_diagram <- function(
     stop("`combinations` must be numeric")
   }
 
+  if (any(!is.finite(combinations))) {
+    stop("values in `combinations` must be finite")
+  }
+
   if (any(combinations < 0)) {
     stop("values in `combinations` cannot be negative")
   }

@@ -48,7 +48,7 @@ lists, each with a \verb{$gp}}
 triggers a second placement pass}
 }
 \description{
-When \code{placement_opts} is \code{NULL}, defaults to eunoia's raycast + POI
+When \code{placement_opts} is \code{NULL}, defaults to straight leaders with a POI
 tether.
 }
 \details{

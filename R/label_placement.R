@@ -1,16 +1,12 @@
 #' Default placement options used when the caller doesn't supply any.
 #'
-#' Mirrors `eunoia::plotting::PlacementStrategy::default()`: raycast
-#' exterior solver, POI tether, proportional margin. Per-strategy knobs
-#' `iterations` (force-directed) and `min_gap` (elbow) live alongside in
-#' the flat shape that the Rust FFI expects (the matched strategy uses
-#' only `margin`); the user-facing sublists in
-#' `eulerr_options(labels = list(force_directed = ..., elbow = ...))` are
-#' flattened into this shape by `plot.euler()` before placement runs.
+#' Uses straight leaders with automatic clearance and a pole-of-inaccessibility
+#' tether. The Rust interface takes the elbow spacing and legacy force-directed
+#' iteration limit as separate arguments.
 #' @keywords internal
 default_placement_opts <- function() {
   list(
-    placement = "raycast",
+    placement = "straight",
     margin = NULL,
     iterations = NULL,
     min_gap = NULL,
@@ -488,7 +484,7 @@ expand_limits_with_canvas <- function(limits, placements, slack = 1.4) {
 #' in place with placed `(x, y)` plus `kind`, `tether_x`, `tether_y`,
 #' `leader_end_x`, `leader_end_y`.
 #'
-#' When `placement_opts` is `NULL`, defaults to eunoia's raycast + POI
+#' When `placement_opts` is `NULL`, defaults to straight leaders with a POI
 #' tether.
 #'
 #' Returns a list with `centers`, `container_data`, and `limits`.

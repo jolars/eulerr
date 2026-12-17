@@ -197,12 +197,34 @@ test_that("exterior label placement strategies work", {
   # The tiny intersection forces its quantity label outside the region.
   f <- euler(c(A = 50, B = 40, "A&B" = 0.1))
 
-  for (placement in c("raycast", "force_directed", "matched", "elbow")) {
+  for (placement in c("straight", "elbow", "interior")) {
     expect_silent(plot(
       f,
       quantities = TRUE,
       labels = list(placement = !!placement)
     ))
+  }
+
+  for (placement in c("raycast", "force_directed", "matched")) {
+    expect_warning(
+      plot(f, quantities = TRUE, labels = list(placement = !!placement)),
+      'Use "straight" instead',
+      fixed = TRUE
+    )
+  }
+
+  quantity_labels <- list(
+    labels = c("A&B" = paste(rep("overlap", 15), collapse = " "))
+  )
+  for (placement in c("straight", "interior")) {
+    print(plot(
+      f,
+      quantities = quantity_labels,
+      labels = list(placement = placement)
+    ))
+    grid::grid.force()
+    grobs <- grid::grid.ls(print = FALSE)$name
+    expect_identical("tag.quantity.3" %in% grobs, placement == "straight")
   }
 
   expect_error(
