@@ -19,8 +19,8 @@
 #' @param label_rot,quantity_rot,annotation_rot per-component rotation, in
 #'   degrees
 #' @param number the diagram's region index, used to name the grobs
-#' @param leader_gp_list [grid::gpar()] for the leader line, or `NULL` for
-#'   no leader
+#' @param leader_gp_list graphical parameters for the leader line, or `NULL`
+#'   to use the defaults
 #' @param padding vertical separation between components, as a
 #'   [grid::unit()]
 #' @param waypoints_x,waypoints_y intermediate leader vertices, in native
@@ -196,13 +196,6 @@ build_tag_grobs <- function(
     }
   }
 
-  fallback_gp <- if (has_label) {
-    label_gp
-  } else if (has_quantity) {
-    quantity_gp
-  } else {
-    annotation_gp
-  }
   leader_grob <- build_leader_grob(
     ax = ax,
     ay = ay,
@@ -214,7 +207,6 @@ build_tag_grobs <- function(
     waypoints_x = waypoints_x,
     waypoints_y = waypoints_y,
     leader_gp_list = leader_gp_list,
-    fallback_gp = fallback_gp,
     name = leader_name
   )
 
@@ -230,7 +222,7 @@ build_tag_grobs <- function(
 #' interior / missing-tether placements.
 #'
 #' Draws the polyline `tether → waypoints[1..] → leader_end`. For straight
-#' leaders (raycast / force-directed) `waypoints_*` are empty, so the polyline
+#' leaders `waypoints_*` are empty, so the polyline
 #' collapses to the single `tether → leader_end` segment. For elbow leaders
 #' eunoia emits one knee waypoint, producing the orthogonal
 #' `tether → knee → leader_end` bend.
@@ -247,8 +239,8 @@ build_tag_grobs <- function(
 #' @param lend_x,lend_y the leader endpoint on the tag bbox, in native units
 #' @param waypoints_x,waypoints_y intermediate leader vertices, in native
 #'   units
-#' @param leader_gp_list [grid::gpar()] for the leader line, or `NULL`
-#' @param fallback_gp [grid::gpar()] used when `leader_gp_list` is `NULL`
+#' @param leader_gp_list graphical parameters for the leader line, or `NULL`
+#'   to use the defaults
 #' @param name name to give the returned grob
 #'
 #' @keywords internal
@@ -263,7 +255,6 @@ build_leader_grob <- function(
   waypoints_x = numeric(0),
   waypoints_y = numeric(0),
   leader_gp_list,
-  fallback_gp,
   name
 ) {
   is_exterior <- !is.null(kind) &&
@@ -288,15 +279,6 @@ build_leader_grob <- function(
   waypoints_x <- waypoints_x[wp_ok]
   waypoints_y <- waypoints_y[wp_ok]
 
-  fallback_col <- if (
-    !is.null(fallback_gp) &&
-      !is.null(fallback_gp$col) &&
-      length(fallback_gp$col) >= 1L
-  ) {
-    fallback_gp$col[1L]
-  } else {
-    "black"
-  }
   pick <- function(field, default) {
     if (!is.null(leader_gp_list) && !is.null(leader_gp_list[[field]])) {
       leader_gp_list[[field]][1L]
@@ -305,10 +287,10 @@ build_leader_grob <- function(
     }
   }
   gp <- grid::gpar(
-    col = pick("col", fallback_col),
+    col = pick("col", "#6b7280"),
     alpha = pick("alpha", 0.6),
-    lwd = pick("lwd", 1),
-    lty = pick("lty", 2),
+    lwd = pick("lwd", 0.5),
+    lty = pick("lty", 1),
     lex = pick("lex", 1)
   )
 
@@ -331,9 +313,17 @@ build_leader_grob <- function(
 #' @param labels,quantities,annotations the three tag component parameter
 #'   lists, each with a `$gp`
 #' @param number the diagram's region index, used to name the grobs
+#' @param leader_gp_list graphical parameters for the leader
 #'
 #' @keywords internal
-setup_tag <- function(data, labels, quantities, annotations, number) {
+setup_tag <- function(
+  data,
+  labels,
+  quantities,
+  annotations,
+  number,
+  leader_gp_list = labels$leader
+) {
   has_label <- !is.null(labels) && !is.na(data$labels_par_id)
   has_quantity <- !is.null(quantities) && !is.na(data$quantities_par_id)
   has_annotation <- !is.null(annotations) &&
@@ -367,7 +357,6 @@ setup_tag <- function(data, labels, quantities, annotations, number) {
   }
 
   padding <- eulerr_options()$padding
-  leader_gp_list <- if (!is.null(labels)) labels$leader else NULL
 
   wp <- data$leader_waypoints
   if (is.list(wp) && length(wp) >= 1L) {
@@ -424,6 +413,100 @@ setup_tag <- function(data, labels, quantities, annotations, number) {
     name = paste("tag", "number", number, sep = "."),
     cl = "EulerTag"
   )
+}
+
+leader_outline_segments <- function(outlines) {
+  segments <- lapply(outlines, function(outline) {
+    if (is.null(outline) || length(outline$x) < 2L) {
+      return(NULL)
+    }
+
+    x <- grid::convertX(outline$x, "inches", valueOnly = TRUE)
+    y <- grid::convertY(outline$y, "inches", valueOnly = TRUE)
+    lengths <- outline$id.lengths %||% length(x)
+    gp <- outline$gp
+    widths <- rep_len(gp$lwd * gp$lex, length(lengths))
+    opacity <- grDevices::col2rgb(gp$col, alpha = TRUE)[4L, ] * gp$alpha
+    visible <- rep_len(
+      opacity > 0 & !gp$lty %in% c("0", "blank"),
+      length(lengths)
+    )
+    widths[!visible | is.na(visible)] <- 0
+
+    i <- setdiff(seq_len(length(x) - 1L), cumsum(lengths))
+    dx <- diff(x)[i]
+    dy <- diff(y)[i]
+    span <- sqrt(dx^2 + dy^2)
+    width <- rep(widths, lengths)[i]
+    keep <- is.finite(span) & span > 0 & is.finite(width) & width > 0
+    data.frame(
+      x = x[i][keep],
+      y = y[i][keep],
+      ux = dx[keep] / span[keep],
+      uy = dy[keep] / span[keep],
+      span = span[keep],
+      width = width[keep]
+    )
+  })
+  do.call(rbind, segments)
+}
+
+style_boundary_leader <- function(leader, outlines, leader_gp_list) {
+  if (!inherits(leader, "polyline") || !NROW(outlines)) {
+    return(leader)
+  }
+
+  x <- grid::convertX(leader$x, "inches", valueOnly = TRUE)
+  y <- grid::convertY(leader$y, "inches", valueOnly = TRUE)
+  dx <- x[1L] - outlines$x
+  dy <- y[1L] - outlines$y
+  along <- pmax(0, pmin(outlines$span, dx * outlines$ux + dy * outlines$uy))
+  distance <- sqrt((dx - along * outlines$ux)^2 + (dy - along * outlines$uy)^2)
+
+  # Region decomposition can round vertices slightly relative to the outlines.
+  tolerance <- 1e-4
+  candidates <- which(distance <= min(tolerance, min(distance) + tolerance / 2))
+  if (!length(candidates)) {
+    return(leader)
+  }
+  # At a shared vertex, pick the edge the leader crosses most directly.
+  crossing <- abs(
+    outlines$ux[candidates] *
+      (y[2L] - y[1L]) -
+      outlines$uy[candidates] * (x[2L] - x[1L])
+  )
+  edge <- outlines[candidates[which.max(crossing)], ]
+  if (is.null(leader_gp_list$lwd)) {
+    leader$gp$lwd <- max(edge$width / 2, 0.3)
+  }
+
+  # Grid line widths are in multiples of 1/96 inch. Subtract the attachment
+  # stroke from the clip path in device units so it tracks resizing and lex.
+  radius <- edge$width / 192
+  nx <- -edge$uy * radius
+  ny <- edge$ux * radius
+  x0 <- edge$x
+  y0 <- edge$y
+  x1 <- edge$x + edge$ux * edge$span
+  y1 <- edge$y + edge$uy * edge$span
+  sx <- c(x0 + nx, x1 + nx, x1 - nx, x0 - nx)
+  sy <- c(y0 + ny, y1 + ny, y1 - ny, y0 - ny)
+  margin <- leader$gp$lwd * leader$gp$lex / 96
+  xr <- range(x, sx) + c(-margin, margin)
+  yr <- range(y, sy) + c(-margin, margin)
+  clip <- grid::pathGrob(
+    x = grid::unit(c(xr[c(1, 2, 2, 1)], sx), "inches"),
+    y = grid::unit(c(yr[c(1, 1, 2, 2)], sy), "inches"),
+    id.lengths = c(4L, 4L),
+    rule = "evenodd"
+  )
+  vp <- grid::current.viewport()
+  leader$vp <- grid::viewport(
+    xscale = vp$xscale,
+    yscale = vp$yscale,
+    clip = grid::as.path(clip, rule = "evenodd")
+  )
+  leader
 }
 
 #' Setup the complement-count tag, in the same shape as a region tag so it
@@ -1096,6 +1179,12 @@ makeContent.EulerTags <- function(x) {
   )
 
   waypoints <- split_waypoints(placements)
+  outlines <- if (
+    identical(placement_opts$tether, "boundary") &&
+      any(is.finite(placements$tether_x))
+  ) {
+    leader_outline_segments(x$outlines)
+  }
 
   ok_idx <- which(ok)
   for (j in seq_along(ok_idx)) {
@@ -1145,6 +1234,11 @@ makeContent.EulerTags <- function(x) {
       waypoints_x = wp$x,
       waypoints_y = wp$y,
       name_prefix = child$name_prefix %||% "tag"
+    )
+    new_children$leader <- style_boundary_leader(
+      new_children$leader,
+      outlines,
+      child$leader_gp_list
     )
     # `grid::setChildren()` updates the internal `childrenOrder` index
     # alongside `$children`; direct `$children <-` assignment leaves

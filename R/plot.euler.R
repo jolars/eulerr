@@ -94,15 +94,17 @@
 #'   `labels$margin` sets the clearance between an exterior label and the
 #'   diagram. By default, straight placement adjusts the clearance to
 #'   shorten leaders where space permits.
-#'   `labels$tether` (`"poi"` (default) or `"boundary"`) chooses where
-#'   the leader line attaches on the source region; `labels$gap`
+#'   `labels$tether` chooses where the leader attaches to the source region.
+#'   The default, `"boundary"`, attaches at the region edge and leaves its
+#'   outline visible. Use `"poi"` to attach inside the region. `labels$gap`
 #'   controls the visible gap between the leader tip and the label box
 #'   edge — a bare numeric is interpreted as `lines` (font-relative),
 #'   a [grid::unit()] is honored as given, and the default `NULL`
 #'   tracks `eulerr_options()$padding` so the gap matches the spacing
 #'   between label and quantity; `labels$leader` is a list (`col`,
-#'   `alpha`, `lwd`, `lty`, `lex`) styling the leader line drawn from
-#'   the tether to the exterior label. `labels$elbow = list(min_gap = ...)`
+#'   `alpha`, `lwd`, `lty`, `lex`) styling the leader line. The default is
+#'   a solid gray line at 60% opacity, with width half the outline width
+#'   and a minimum width of 0.3. `labels$elbow = list(min_gap = ...)`
 #'   sets the minimum vertical center-to-center spacing between stacked
 #'   label boxes in an elbow column. The legacy `labels$force_directed`
 #'   options are deprecated along with the solver.
@@ -1608,7 +1610,8 @@ plot.euler <- function(
       NULL
     },
     min_gap = if (identical(strat, "elbow")) el_opts$min_gap else NULL,
-    tether = labels$tether,
+    tether = labels$tether %||% opar$labels$tether,
+    leader = labels$leader %||% opar$labels$leader,
     gap = labels$gap
   )
   outside_set_labels <- !is.null(labels) &&

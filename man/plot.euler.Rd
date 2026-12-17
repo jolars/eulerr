@@ -87,15 +87,17 @@ fit. The legacy values \code{"raycast"}, \code{"force_directed"}, and
 \code{labels$margin} sets the clearance between an exterior label and the
 diagram. By default, straight placement adjusts the clearance to
 shorten leaders where space permits.
-\code{labels$tether} (\code{"poi"} (default) or \code{"boundary"}) chooses where
-the leader line attaches on the source region; \code{labels$gap}
+\code{labels$tether} chooses where the leader attaches to the source region.
+The default, \code{"boundary"}, attaches at the region edge and leaves its
+outline visible. Use \code{"poi"} to attach inside the region. \code{labels$gap}
 controls the visible gap between the leader tip and the label box
 edge — a bare numeric is interpreted as \code{lines} (font-relative),
 a \code{\link[grid:unit]{grid::unit()}} is honored as given, and the default \code{NULL}
 tracks \code{eulerr_options()$padding} so the gap matches the spacing
 between label and quantity; \code{labels$leader} is a list (\code{col},
-\code{alpha}, \code{lwd}, \code{lty}, \code{lex}) styling the leader line drawn from
-the tether to the exterior label. \code{labels$elbow = list(min_gap = ...)}
+\code{alpha}, \code{lwd}, \code{lty}, \code{lex}) styling the leader line. The default is
+a solid gray line at 60\% opacity, with width half the outline width
+and a minimum width of 0.3. \code{labels$elbow = list(min_gap = ...)}
 sets the minimum vertical center-to-center spacing between stacked
 label boxes in an elbow column. The legacy \code{labels$force_directed}
 options are deprecated along with the solver.}

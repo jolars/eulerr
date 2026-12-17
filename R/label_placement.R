@@ -1,7 +1,7 @@
 #' Default placement options used when the caller doesn't supply any.
 #'
-#' Uses straight leaders with automatic clearance and a pole-of-inaccessibility
-#' tether. The Rust interface takes the elbow spacing and legacy force-directed
+#' Uses straight leaders with automatic clearance and a boundary tether.
+#' The Rust interface takes the elbow spacing and legacy force-directed
 #' iteration limit as separate arguments.
 #' @keywords internal
 default_placement_opts <- function() {
@@ -10,7 +10,7 @@ default_placement_opts <- function() {
     margin = NULL,
     iterations = NULL,
     min_gap = NULL,
-    tether = "poi",
+    tether = "boundary",
     gap = NULL
   )
 }
@@ -484,7 +484,7 @@ expand_limits_with_canvas <- function(limits, placements, slack = 1.4) {
 #' in place with placed `(x, y)` plus `kind`, `tether_x`, `tether_y`,
 #' `leader_end_x`, `leader_end_y`.
 #'
-#' When `placement_opts` is `NULL`, defaults to straight leaders with a POI
+#' When `placement_opts` is `NULL`, defaults to straight leaders with a boundary
 #' tether.
 #'
 #' Returns a list with `centers`, `container_data`, and `limits`.

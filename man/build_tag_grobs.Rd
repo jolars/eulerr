@@ -53,8 +53,8 @@ degrees}
 
 \item{number}{the diagram's region index, used to name the grobs}
 
-\item{leader_gp_list}{\code{\link[grid:gpar]{grid::gpar()}} for the leader line, or \code{NULL} for
-no leader}
+\item{leader_gp_list}{graphical parameters for the leader line, or \code{NULL}
+to use the defaults}
 
 \item{padding}{vertical separation between components, as a
 \code{\link[grid:unit]{grid::unit()}}}

@@ -16,7 +16,6 @@ build_leader_grob(
   waypoints_x = numeric(0),
   waypoints_y = numeric(0),
   leader_gp_list,
-  fallback_gp,
   name
 )
 }
@@ -33,15 +32,14 @@ build_leader_grob(
 \item{waypoints_x, waypoints_y}{intermediate leader vertices, in native
 units}
 
-\item{leader_gp_list}{\code{\link[grid:gpar]{grid::gpar()}} for the leader line, or \code{NULL}}
-
-\item{fallback_gp}{\code{\link[grid:gpar]{grid::gpar()}} used when \code{leader_gp_list} is \code{NULL}}
+\item{leader_gp_list}{graphical parameters for the leader line, or \code{NULL}
+to use the defaults}
 
 \item{name}{name to give the returned grob}
 }
 \description{
 Draws the polyline \verb{tether → waypoints[1..] → leader_end}. For straight
-leaders (raycast / force-directed) \verb{waypoints_*} are empty, so the polyline
+leaders \verb{waypoints_*} are empty, so the polyline
 collapses to the single \verb{tether → leader_end} segment. For elbow leaders
 eunoia emits one knee waypoint, producing the orthogonal
 \verb{tether → knee → leader_end} bend.

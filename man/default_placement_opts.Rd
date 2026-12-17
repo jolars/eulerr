@@ -7,8 +7,8 @@
 default_placement_opts()
 }
 \description{
-Uses straight leaders with automatic clearance and a pole-of-inaccessibility
-tether. The Rust interface takes the elbow spacing and legacy force-directed
+Uses straight leaders with automatic clearance and a boundary tether.
+The Rust interface takes the elbow spacing and legacy force-directed
 iteration limit as separate arguments.
 }
 \keyword{internal}

@@ -157,11 +157,11 @@ eulerr_default_options <- function() {
       angular_steps = 180L,
       placement = "straight",
       margin = NULL,
-      tether = "poi",
+      tether = "boundary",
       gap = NULL,
       force_directed = list(iterations = NULL),
       elbow = list(min_gap = NULL),
-      leader = list(col = NULL, alpha = 0.6, lwd = 1, lty = 2, lex = 1)
+      leader = list(col = "#6b7280", alpha = 0.6, lwd = NULL, lty = 1, lex = 1)
     ),
     quantities = list(
       type = "counts",
@@ -271,11 +271,11 @@ eulerr_default_options <- function() {
       lineheight = 1.2,
       placement = "straight",
       margin = NULL,
-      tether = "poi",
+      tether = "boundary",
       gap = NULL,
       force_directed = list(iterations = NULL),
       elbow = list(min_gap = NULL),
-      leader = list(col = NULL, alpha = 0.6, lwd = 1, lty = 2, lex = 1)
+      leader = list(col = "#6b7280", alpha = 0.6, lwd = NULL, lty = 1, lex = 1)
     ),
     padding = grid::unit(0.4, "lines"),
     margin = grid::unit(6, "pt"),

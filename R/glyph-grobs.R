@@ -335,7 +335,7 @@ glyph_obstacles <- function(x) {
         placement_margin = x$tags$placement_opts$margin,
         placement_iterations = x$tags$placement_opts$iterations,
         placement_min_gap = x$tags$placement_opts$min_gap,
-        placement_tether = x$tags$placement_opts$tether %||% "poi",
+        placement_tether = x$tags$placement_opts$tether %||% "boundary",
         placement_leader_gap = measured$gap_native,
         label_precision = x$tags$label_precision
       )

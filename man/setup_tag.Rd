@@ -4,7 +4,14 @@
 \alias{setup_tag}
 \title{Setup grobs for one tag (label + quantity + annotation + leader).}
 \usage{
-setup_tag(data, labels, quantities, annotations, number)
+setup_tag(
+  data,
+  labels,
+  quantities,
+  annotations,
+  number,
+  leader_gp_list = labels$leader
+)
 }
 \arguments{
 \item{data}{one row of the placed \code{centers} data frame}
@@ -13,6 +20,8 @@ setup_tag(data, labels, quantities, annotations, number)
 lists, each with a \verb{$gp}}
 
 \item{number}{the diagram's region index, used to name the grobs}
+
+\item{leader_gp_list}{graphical parameters for the leader}
 }
 \description{
 Builds the gList via \code{\link[=build_tag_grobs]{build_tag_grobs()}} and stashes the text / gpar bundle

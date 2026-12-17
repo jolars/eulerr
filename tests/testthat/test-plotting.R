@@ -236,6 +236,36 @@ test_that("exterior label placement strategies work", {
   unlink(tmp)
 })
 
+test_that("boundary leaders leave the attachment outline visible", {
+  fit <- euler(c(A = 30, B = 24, "A&B" = 0.1), shape = "circle")
+  pdf(NULL, width = 6, height = 4)
+  on.exit(dev.off())
+  draw_leader <- function(...) {
+    diagram <- plot(fit, quantities = TRUE, ...)
+    grid::grid.newpage()
+    grid::grid.draw(diagram)
+    grid::grid.force()
+    grid::grid.get("tag.leader.3")
+  }
+
+  leader <- draw_leader(edges = list(lwd = 4))
+  expect_equal(leader$gp$col, "#6b7280")
+  expect_equal(leader$gp$lty, 1)
+  expect_equal(leader$gp$alpha, 0.6)
+  expect_equal(leader$gp$lwd, 2)
+  expect_false(is.null(leader$vp))
+
+  no_outline <- draw_leader(edges = FALSE)
+  expect_null(no_outline$vp)
+  expect_equal(no_outline$x, leader$x)
+  expect_equal(no_outline$y, leader$y)
+
+  interior <- draw_leader(labels = list(tether = "poi", leader = list(lty = 2)))
+  expect_null(interior$vp)
+  expect_false(identical(interior$y[1L], leader$y[1L]))
+  expect_equal(interior$gp$lty, 2)
+})
+
 test_that("stripe fill patterns can be added", {
   tmp <- tempfile()
   png(tmp)

@@ -466,7 +466,8 @@ setup_grobs <- function(
         labels,
         quantities,
         annotations,
-        number = i
+        number = i,
+        leader_gp_list = placement_opts$leader %||% labels$leader
       )
     }
   }
@@ -492,6 +493,7 @@ setup_grobs <- function(
       container = container_data,
       n_vertices = as.integer(n_vertices),
       placement_opts = placement_opts,
+      outlines = list(if (do_edges) edges_grob, container_edge_grob),
       label_precision = label_precision,
       padding = eulerr_options()$padding,
       children = tag_grobs,
