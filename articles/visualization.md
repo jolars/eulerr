@@ -33,37 +33,25 @@ of no analytical solution to this problem. Instead, **eulerr** uses the
 *Mapbox*’s **polylabel** C++ library), implemented in the **eunoia**
 Rust crate that powers eulerr’s geometry layer.
 
-When a label is too large to fit inside its region’s polygon, **eulerr**
-falls back to one of three exterior-placement strategies, all delegated
-to **eunoia**. The strategy is selected via `labels$placement`:
+When a label is too large to fit inside its region, `labels$placement`
+controls how eulerr handles it.
 
-- `"raycast"` (the default): labels are placed along the ray from the
-  diagram centroid through the region’s pole of inaccessibility, padded
-  away from the diagram by a per-region margin. Closed-form, fast,
-  deterministic.
+- `"straight"` (the default): moves the label into clear space and draws
+  a straight leader.
+- `"elbow"`: stacks exterior labels in columns and connects each one to
+  its region with an orthogonal leader.
+- `"interior"`: omits labels that do not fit inside their regions.
 
-- `"force_directed"`:
-
-  initial positions come from the raycast geometry, then a damped
-  spring-and-repulsion solver relaxes the labels against each other
-  *and* against foreign region polygons. Useful when several labels
-  would otherwise collide or drift across unrelated regions.
-
-- `"elbow"`: labels are assigned to a left or right column outside the
-  diagram, stacked vertically without overlap and reached by an
-  orthogonal three-segment (“elbow”) leader. Reminiscent of d3-pie style
-  callouts.
-
-In every case, a leader line is drawn from the source region to the
-exterior label; tether and leader styling are controlled via
-`labels$tether`, `labels$gap`, and `labels$leader`.
+Use `labels$tether` to choose where leaders attach, `labels$gap` to set
+the space between the leader tip and the label, and `labels$leader` to
+style the line. The legacy settings `"raycast"`, `"force_directed"`, and
+`"matched"` are deprecated. Use `"straight"` instead.
 
 ``` r
 
 set.seed(1)
 # A chain of four sets with long names and very small overlaps — the
-# overlap regions are too narrow to fit their quantity labels inside,
-# so all three strategies push the overlap labels to the exterior.
+# overlap regions are too narrow to fit their quantity labels inside.
 fit <- euler(c(
   Animalia = 8,
   Plantae = 7,
@@ -81,36 +69,30 @@ fit <- euler(c(
 plot(
   fit,
   quantities = TRUE,
-  labels = list(placement = "raycast"),
-  main = "raycast"
+  labels = list(placement = "straight"),
+  main = "straight"
 )
 ```
 
-![The raycast strategy places labels along rays from the diagram
-centroid, padded away from the diagram by a per-region
-margin.](visualization_files/figure-html/placement-raycast-1.png)
+![Straight leaders connect exterior labels to their
+regions.](visualization_files/figure-html/placement-straight-1.png)
 
-The raycast strategy places labels along rays from the diagram centroid,
-padded away from the diagram by a per-region margin.
+Straight leaders connect exterior labels to their regions.
 
 ``` r
 
 plot(
   fit,
   quantities = TRUE,
-  labels = list(placement = "force_directed"),
-  main = "force-directed"
+  labels = list(placement = "interior"),
+  main = "interior"
 )
 ```
 
-![The force-directed strategy relaxes labels against each other and
-against foreign region polygons, which is useful when several labels
-would otherwise collide or drift across unrelated
-regions.](visualization_files/figure-html/placement-force-directed-1.png)
+![Interior-only placement omits labels that cannot
+fit.](visualization_files/figure-html/placement-interior-1.png)
 
-The force-directed strategy relaxes labels against each other and
-against foreign region polygons, which is useful when several labels
-would otherwise collide or drift across unrelated regions.
+Interior-only placement omits labels that cannot fit.
 
 ``` r
 
@@ -129,12 +111,9 @@ callouts.](visualization_files/figure-html/placement-elbow-1.png)
 The elbow strategy stacks exterior labels in left/right columns reached
 by an orthogonal three-segment leader, in the style of d3-pie callouts.
 
-Strategy-specific knobs live in their own sublists. The force-directed
-solver takes `labels$force_directed = list(iterations = ...)` and the
-elbow placement takes
-`labels$elbow = list(margin = ..., min_gap = ...)`, where `min_gap` sets
-the minimum vertical centre-to-centre spacing between stacked label
-boxes in a column:
+Use `labels$margin` to set the clearance around exterior labels. With
+elbow placement, `labels$elbow = list(min_gap = ...)` sets the minimum
+vertical center-to-center spacing between stacked labels.
 
 ``` r
 

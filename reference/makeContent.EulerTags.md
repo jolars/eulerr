@@ -28,4 +28,5 @@ makeContent(x)
 
 Tags whose measured size is zero (or whose anchor / kind eunoia can't
 compute) keep the positions they were built with — typically the
-setup-time placement stored on `centers$x` / `centers$y`.
+setup-time placement stored on `centers$x` / `centers$y`. Interior-only
+placement hides tags that do not fit.

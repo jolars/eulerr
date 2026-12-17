@@ -153,19 +153,15 @@ supported (delegated to the <code>eunoia</code> Rust crate):
 <code>labels$position = "outside"</code> places each set name just outside its own
 outline, without a leader. <code>labels$angular_steps</code> controls the outside
 placement search resolution (default <code>180</code>).
-<code>labels$placement</code> (<code>"raycast"</code> (default), <code>"force_directed"</code>,
-<code>"matched"</code>, or <code>"elbow"</code>) selects the strategy used when a label
-does not fit inside its region. <code>"raycast"</code>, <code>"force_directed"</code>,
-and <code>"matched"</code> produce straight leader lines: <code>"raycast"</code> places
-the label along the centroid→POI ray, <code>"force_directed"</code> relaxes
-labels with a polygon-aware force solver, and <code>"matched"</code> places
-labels on a ring hugging the diagram silhouette, spreading them in
-proportion to their widths so that neither the label boxes nor the
-leaders can cross. <code>"elbow"</code> produces d3-pie style orthogonal
-leaders, stacking exterior labels in left/right columns reached by
-a three-segment polyline. <code>labels$margin</code> (numeric) overrides the
-per-region margin between an exterior label and the diagram
-(default is half the larger of the label's width and height);
+<code>labels$placement</code> controls what happens when a label does not fit
+inside its region. <code>"straight"</code> (default) places the label in clear
+space with a straight leader. <code>"elbow"</code> stacks exterior labels in
+columns with orthogonal leaders. <code>"interior"</code> omits labels that do not
+fit. The legacy values <code>"raycast"</code>, <code>"force_directed"</code>, and
+<code>"matched"</code> are deprecated. Use <code>"straight"</code> instead.
+<code>labels$margin</code> sets the clearance between an exterior label and the
+diagram. By default, straight placement adjusts the clearance to
+shorten leaders where space permits.
 <code>labels$tether</code> (<code>"poi"</code> (default) or <code>"boundary"</code>) chooses where
 the leader line attaches on the source region; <code>labels$gap</code>
 controls the visible gap between the leader tip and the label box
@@ -174,12 +170,10 @@ a <code><a href="https://rdrr.io/r/grid/unit.html" class="external-link">grid::u
 tracks <code>eulerr_options()$padding</code> so the gap matches the spacing
 between label and quantity; <code>labels$leader</code> is a list (<code>col</code>,
 <code>alpha</code>, <code>lwd</code>, <code>lty</code>, <code>lex</code>) styling the leader line drawn from
-the tether to the exterior label. Strategy-specific knobs live in
-their own sublists: <code>labels$force_directed = list(iterations = ...)</code>
-sets the iteration cap for the force-directed solver, and
-<code>labels$elbow = list(min_gap = ...)</code> sets the minimum vertical
-centre-to-centre spacing between stacked label boxes in an elbow
-column.</p></dd>
+the tether to the exterior label. <code>labels$elbow = list(min_gap = ...)</code>
+sets the minimum vertical center-to-center spacing between stacked
+label boxes in an elbow column. The legacy <code>labels$force_directed</code>
+options are deprecated along with the solver.</p></dd>
 
 
 <dt id="arg-quantities">quantities<a class="anchor" aria-label="anchor" href="#arg-quantities"></a></dt>
@@ -227,21 +221,24 @@ adapt automatically. Defaults to slightly smaller text than
 regions. <code>TRUE</code> draws one equal-sized dot per unit of the original
 exclusive values; these values must be nonnegative integers. A list may
 set <code>mode</code> to <code>"dots"</code> (default) or <code>"members"</code>, <code>arrangement</code> to
-<code>"uniform"</code>, <code>"rectangular"</code>, <code>"low_discrepancy"</code>, or <code>"random"</code>, and
-supply <code>gap</code>, <code>seed</code>, <code>max_attempts</code>, and <code>max_items</code>. Uniform dots use a
-hexagonal grid; rectangular dots use aligned rows and columns.
-Low-discrepancy placement gives an even, deterministic scatter. Only
-random placement uses <code>seed</code>. Dot mode also supports a named integer
-<code>counts</code> vector, <code>radius</code>, <code>boundary_gap</code>, and <code><a href="https://rdrr.io/r/grid/gpar.html" class="external-link">grid::gpar()</a></code> fields.
+<code>"uniform"</code>, <code>"rectangular"</code>, <code>"low_discrepancy"</code>, <code>"random"</code>, or
+<code>"coverage"</code>, and supply <code>gap</code>, <code>seed</code>, <code>max_attempts</code>, and <code>max_items</code>.
+Uniform dots use a hexagonal grid. Rectangular dots use aligned rows
+and columns.
+Low-discrepancy placement gives an even, deterministic scatter. Coverage
+placement refines a seeded scatter to reduce empty space between dots.
+Both random and coverage dot placement use <code>seed</code>. Dot mode also supports
+a named integer <code>counts</code> vector, <code>radius</code>, <code>boundary_gap</code>, and
+<code><a href="https://rdrr.io/r/grid/gpar.html" class="external-link">grid::gpar()</a></code> fields.
 For dots, <code>gap</code> controls spacing between dots as a fraction of the radius.
 <code>boundary_gap</code> sets extra clearance from region boundaries, holes, and
 label obstacles as a fraction of the radius. Its default, <code>NULL</code>, uses
 <code>gap</code>, keeping boundary and dot spacing coupled. Member mode requires
 a named list such as
 <code>labels = list(A = c("Ada", "Grace"), "A&amp;B" = "Katherine")</code> and supports
-<code>scale</code>, <code>min_scale</code>, and text graphical parameters. Uniform and
-rectangular member placement both pack names in rows. With either
-arrangement, <code>target_aspect_ratio</code> sets a preferred width-to-height
+<code>scale</code>, <code>min_scale</code>, and text graphical parameters. Uniform, rectangular,
+and coverage member placement pack names in rows. With these
+arrangements, <code>target_aspect_ratio</code> sets a preferred width-to-height
 ratio for each block of rows, including its spacing. For example, <code>1</code>
 favors a roughly square block. The default, <code>NULL</code>, keeps the first
 complete row packing. This preference preserves the number of placed
