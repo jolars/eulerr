@@ -1,6 +1,6 @@
 Package: eulerr
 Title: Area-Proportional Euler and Venn Diagrams
-Version: 8.4.3
+Version: 8.5.0
 Authors@R:
     c(
       person(

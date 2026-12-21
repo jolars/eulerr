@@ -1,3 +1,11 @@
+# eulerr 8.5.0
+
+## Features
+
+- draw label leaders beneath their attachment outlines ([`aaa9d4a`](https://github.com/jolars/eulerr/commit/aaa9d4accaf51fcc3bb78a9e97e100cfd4eb9653))
+- adopt Eunoia 1.11 dot glyph styling ([`f0be6ee`](https://github.com/jolars/eulerr/commit/f0be6ee99ac8b0e39084f098236f4ad86eef190b))
+- update to `eunoia` 1.11 and simplify label placement ([`bb98798`](https://github.com/jolars/eulerr/commit/bb98798033643f710ab968a0f3d9404ac9d60e99))
+
 # eulerr 8.4.3
 
 ## Bug fixes
