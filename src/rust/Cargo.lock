@@ -119,9 +119,9 @@ dependencies = [
 
 [[package]]
 name = "eunoia"
-version = "1.12.0"
+version = "1.12.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c4417111e66398acf22ffecc894b7d50c1675e14f531639524f683c71a0a893f"
+checksum = "498c01a2f95400598a15d1baa3d1f9c020376f4c9a7544c791e9f0cd8c75b695"
 dependencies = [
  "basin",
  "finitediff",
